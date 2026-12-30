@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UnitBreach — 100-Door Escape Room</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body class="theme-vault">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">UB</span>
+      <div>
+        <h1>UnitBreach</h1>
+        <p class="subtitle">100 Doors &middot; 5 Units per Subject &middot; 1 Question = 1 Door</p>
+      </div>
+    </div>
+
+    <div class="topbar-controls">
+      <label class="field-inline" for="subjectSelect">
+        <span>Subject</span>
+        <select id="subjectSelect" aria-label="Select subject">
+          <option value="eee">EEE</option>
+          <option value="ep">EP</option>
+          <option value="mfc">MFC</option>
+        </select>
+      </label>
+
+      <label class="field-inline" for="userIdInput">
+        <span>Player ID</span>
+        <input id="userIdInput" type="number" min="1" placeholder="Guest" aria-label="Optional player ID" />
+      </label>
+
+      <button id="syncProgressBtn" type="button" class="btn btn-secondary">Sync Progress</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- Left / Main Breach Console -->
+    <section class="panel breach-panel" aria-labelledby="doorTitle">
+      <div class="breach-header">
+        <div>
+          <p class="eyebrow">
+            <span id="unitBadge">UNIT 1 / 5</span>
+            <span aria-hidden="true">&bull;</span>
+            <span id="doorBadge">DOOR 1 / 100</span>
+            <span aria-hidden="true">&bull;</span>
+            <span id="doorStateBadge" class="badge badge-locked">LOCKED</span>
+          </p>
+          <h2 id="doorTitle">Loading Lock...</h2>
+        </div>
+
+        <div class="timer-box" aria-live="polite">
+          <span class="timer-label">DOOR TIMER</span>
+          <strong id="timerDisplay" class="timer-value">08:00</strong>
+          <button id="resetTimerBtn" type="button" class="btn btn-ghost">Reset 8m</button>
+        </div>
+      </div>
+
+      <div class="progress-wrap">
+        <div class="progress-meta">
+          <span>Breach Progress</span>
+          <span id="progressText">0 / 100 Doors Unlocked</span>
+        </div>
+        <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <div id="progressBar" class="progress-fill" style="width: 0%;"></div>
+        </div>
+      </div>
+
+      <article class="clue-card">
+        <h3>Clue</h3>
+        <p id="doorClue">Fetching syllabus cipher...</p>
+      </article>
+
+      <article class="question-card">
+        <h3>Lock Question</h3>
+        <p id="doorQuestion">Waiting for door payload...</p>
+      </article>
+
+      <form id="answerForm" class="answer-form">
+        <label for="answerInput">Your Key / Answer (AI Syllabus Checker)</label>
+        <textarea
+          id="answerInput"
+          rows="5"
+          placeholder="Type your explanation, formula, or concept here to unlock this door..."
+          required
+        ></textarea>
+
+        <div class="form-actions">
+          <button id="submitBtn" type="submit" class="btn btn-primary">Attempt Breach</button>
+          <button id="prevDoorBtn" type="button" class="btn btn-secondary">Prev Door</button>
+          <button id="nextDoorBtn" type="button" class="btn btn-secondary">Next Door</button>
+        </div>
+      </form>
+
+      <section id="feedbackBox" class="feedback-box" aria-live="polite" hidden>
+        <div class="feedback-head">
+          <strong id="feedbackStatus">Status</strong>
+          <span id="feedbackScore">Score: 0.00</span>
+        </div>
+        <p id="feedbackMessage"></p>
+      </section>
+    </section>
+
+    <!-- Right / 5-Unit Door Map -->
+    <aside class="panel map-panel" aria-label="100 Door Map">
+      <div class="map-header">
+        <h2>Door Matrix</h2>
+        <div id="unitTabs" class="unit-tabs" role="tablist">
+          <button type="button" class="unit-tab is-active" data-unit="1">U1 (1–20)</button>
+          <button type="button" class="unit-tab" data-unit="2">U2 (21–40)</button>
+          <button type="button" class="unit-tab" data-unit="3">U3 (41–60)</button>
+          <button type="button" class="unit-tab" data-unit="4">U4 (61–80)</button>
+          <button type="button" class="unit-tab" data-unit="5">U5 (81–100)</button>
+        </div>
+      </div>
+
+      <div id="doorGrid" class="door-grid" aria-live="polite"></div>
+
+      <div class="legend">
+        <span><i class="dot dot-current"></i> Active</span>
+        <span><i class="dot dot-unlocked"></i> Unlocked</span>
+        <span><i class="dot dot-locked"></i> Locked</span>
+      </div>
+    </aside>
+  </main>
+
+  <script type="module" src="./game.js"></script>
+</body>
+</html>

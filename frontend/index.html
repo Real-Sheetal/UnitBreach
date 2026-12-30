@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UnitBreach — Start Breach</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body class="theme-vault landing-page">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">UB</span>
+      <div>
+        <h1>UnitBreach</h1>
+        <p class="subtitle">100-Door Syllabus Escape Room &middot; AI Answer Grading</p>
+      </div>
+    </div>
+  </header>
+
+  <main class="landing-shell">
+    <section class="panel hero-card">
+      <p class="eyebrow">BREACH PROTOCOL &middot; 8-MIN DOOR TIMER</p>
+      <h2>Unlock 100 doors across 5 units per subject.</h2>
+      <p class="hero-copy">
+        Every door guards a core concept, law, or derivation. Type your explanation in your own words
+        and let the syllabus-grounded evaluator decide whether the lock yields before the 480-second
+        timer hits zero.
+      </p>
+
+      <form id="launchForm" class="launch-form">
+        <div class="form-grid">
+          <label class="field" for="playerIdInput">
+            <span>Player ID (optional for MySQL sync)</span>
+            <input id="playerIdInput" type="number" min="1" placeholder="e.g. 1 (or leave blank for Guest)" />
+          </label>
+
+          <label class="field" for="startDoorInput">
+            <span>Starting Door</span>
+            <input id="startDoorInput" type="number" min="1" max="100" value="1" />
+          </label>
+        </div>
+
+        <fieldset class="subject-picker">
+          <legend>Select Subject Track</legend>
+          <div class="subject-cards">
+            <label class="subject-card">
+              <input type="radio" name="subject" value="eee" checked />
+              <strong>EEE</strong>
+              <span>Electrical &amp; Electronics</span>
+              <small>5 Units &middot; 100 Doors</small>
+            </label>
+
+            <label class="subject-card">
+              <input type="radio" name="subject" value="ep" />
+              <strong>EP</strong>
+              <span>Engineering Physics</span>
+              <small>5 Units &middot; 100 Doors</small>
+            </label>
+
+            <label class="subject-card">
+              <input type="radio" name="subject" value="mfc" />
+              <strong>MFC</strong>
+              <span>Math Foundations for Computing</span>
+              <small>5 Units &middot; 100 Doors</small>
+            </label>
+          </div>
+        </fieldset>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Enter Vault</button>
+          <span id="backendStatus" class="status-pill">Checking server...</span>
+        </div>
+      </form>
+    </section>
+
+    <section class="panel rules-card" aria-label="Game Structure">
+      <h3>Unit Mapping</h3>
+      <ul class="unit-list">
+        <li><strong>Unit 1</strong> <span>Doors 1–20</span></li>
+        <li><strong>Unit 2</strong> <span>Doors 21–40</span></li>
+        <li><strong>Unit 3</strong> <span>Doors 41–60</span></li>
+        <li><strong>Unit 4</strong> <span>Doors 61–80</span></li>
+        <li><strong>Unit 5</strong> <span>Doors 81–100</span></li>
+      </ul>
+    </section>
+  </main>
+
+  <script type="module">
+    import { UnitBreachApi } from "./api.js";
+
+    const form = document.getElementById("launchForm");
+    const statusEl = document.getElementById("backendStatus");
+
+    UnitBreachApi.health()
+      .then(() => {
+        statusEl.textContent = "Backend online";
+        statusEl.classList.add("is-online");
+      })
+      .catch(() => {
+        statusEl.textContent = "Offline / preview mode";
+        statusEl.classList.add("is-offline");
+      });
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const subject = new FormData(form).get("subject") || "eee";
+      const playerId = document.getElementById("playerIdInput").value.trim();
+      const rawDoor = Number(document.getElementById("startDoorInput").value) || 1;
+      const door = Math.max(1, Math.min(100, rawDoor));
+
+      const params = new URLSearchParams({ subject, door: String(door) });
+      if (playerId) params.set("user_id", playerId);
+
+      window.location.href = `./game.html?${params.toString()}`;
+    });
+  </script>
+</body>
+</html>
